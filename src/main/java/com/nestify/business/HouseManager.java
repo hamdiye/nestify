@@ -40,7 +40,7 @@ public class HouseManager implements HouseService {
 
 	@Override
 	@Transactional
-	public GetHouseByIdResponseDto addHouse(Long actingUserId, 
+	public GetHouseByIdResponseDto addHouse(Long actingUserId,
 			SaveHouseRequestDto houseDto) {
 		User user = userHelper.getUserOrThrow(actingUserId);
 
@@ -64,21 +64,25 @@ public class HouseManager implements HouseService {
 	}
 
 	@Override
-	public List<GetHouseByIdResponseDto> getHouses() {
-		List<House> houses = houseRepository.findAll();
+	@Transactional(readOnly = true)
+	public List<GetHouseByIdResponseDto> getHouses(Long actingUserId) {
+		List<House> houses = houseRepository.findByMembersUserId(actingUserId);
 		return houses.stream()
 				.map(houseMapper::toGetHouseByIdResponseDto).toList();
 	}
 
 	@Override
-	public GetHouseByIdResponseDto getHouseById(Long id) {
+	@Transactional(readOnly = true)
+	public GetHouseByIdResponseDto getHouseById(Long id, Long actingUserId) {
 		House house = houseHelper.getHouseOrThrow(id);
+		housePolicy.validateMemberNotIncludeHouse(house, actingUserId);
 		return houseMapper.toGetHouseByIdResponseDto(house);
 	}
 
 	@Override
-	public GetHouseByIdResponseDto updateHouse(Long id, 
-			Long actingUserId, 
+	@Transactional
+	public GetHouseByIdResponseDto updateHouse(Long id,
+			Long actingUserId,
 			UpdateHouseRequestDto houseDto) {
 		User user = userHelper.getUserOrThrow(actingUserId);
 		House house = houseHelper.getHouseOrThrow(id);
@@ -92,25 +96,30 @@ public class HouseManager implements HouseService {
 	}
 
 	@Override
-	public void deleteHouse(Long id) {
+	@Transactional
+	public void deleteHouse(Long id, Long actingUserId) {
 		House house = houseHelper.getHouseOrThrow(id);
+		HouseMember actingMember = houseHelper.getHouseMember(house, actingUserId);
+		housePolicy.validateAdminAuthority(actingMember);
 		housePolicy.validateDestroyHouse(house);
 		houseRepository.delete(house);
 	}
 
 	@Override
-	public List<HouseMemberResponseDto> getUsersOfHouse(Long houseId) {
+	@Transactional(readOnly = true)
+	public List<HouseMemberResponseDto> getUsersOfHouse(Long houseId, Long actingUserId) {
 		House house = houseHelper.getHouseWithMembersOrThrow(houseId);
+		housePolicy.validateMemberNotIncludeHouse(house, actingUserId);
 		List<HouseMemberResponseDto> members = house.getMembers()
-													.stream()
-													.map(member -> userMapper.toUserSummaryForHouseDto(member.getUser(), member))
-													.toList();
+				.stream()
+				.map(member -> userMapper.toUserSummaryForHouseDto(member.getUser(), member))
+				.toList();
 		return members;
 	}
 
 	@Override
 	@Transactional
-	public GetHouseByIdResponseDto addMemberToHouse(Long houseId, 
+	public GetHouseByIdResponseDto addMemberToHouse(Long houseId,
 			AddUserToHouseRequestDto addUserToHouseDto,
 			Long actingUserId) {
 		House house = houseHelper.getHouseOrThrow(houseId);
@@ -133,10 +142,10 @@ public class HouseManager implements HouseService {
 		House savedHouse = houseRepository.save(house);
 		return houseMapper.toGetHouseByIdResponseDto(savedHouse);
 	}
-	
+
 	@Override
 	@Transactional
-	public GetHouseByIdResponseDto removeMemberFromHouse(Long houseId, 
+	public GetHouseByIdResponseDto removeMemberFromHouse(Long houseId,
 			Long userId,
 			Long actingUserId) {
 		House house = houseHelper.getHouseOrThrow(houseId);
@@ -151,7 +160,7 @@ public class HouseManager implements HouseService {
 
 	@Override
 	@Transactional
-	public HouseMemberResponseDto changeMemberRole(Long houseId, 
+	public HouseMemberResponseDto changeMemberRole(Long houseId,
 			Long userId,
 			ChangeMemberRoleRequestDto changeMemberRoleDto, Long actingUserId) {
 		House house = houseHelper.getHouseOrThrow(houseId);

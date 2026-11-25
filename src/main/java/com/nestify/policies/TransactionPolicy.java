@@ -3,6 +3,7 @@ package com.nestify.policies;
 import org.springframework.stereotype.Component;
 
 import com.nestify.entities.Transaction;
+import com.nestify.core.exception.ForbiddenOperationException;
 import com.nestify.entities.House;
 import com.nestify.helpers.HouseServiceHelper;
 
@@ -15,13 +16,13 @@ public class TransactionPolicy {
 
 	public void validateTransactionOperation(House house, Long userId) {
 		if (houseHelper.isNotMember(house, userId)) {
-			throw new RuntimeException("Kullanıcı bu evin üyesi değil!");
+			throw new ForbiddenOperationException("Kullanıcı bu evin üyesi değil!");
 		}
 	}
 
 	public void validateTransactionBelogsToHouse(Transaction transaction, Long houseId) {
-		if(!transaction.getHouse().getId().equals(houseId)) {
-			throw new RuntimeException("Bu gider belirtilen eve ait değil!");
+		if (!transaction.getHouse().getId().equals(houseId)) {
+			throw new ForbiddenOperationException("Bu işlem belirtilen eve ait değil!");
 		}
 	}
 }

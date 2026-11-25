@@ -4,6 +4,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.nestify.core.JwtService;
+import com.nestify.core.exception.UnauthorizedException;
 import com.nestify.dataTransferObject.request.LoginRequestDto;
 import com.nestify.dataTransferObject.response.AuthResponseDto;
 import com.nestify.entities.User;
@@ -24,11 +25,11 @@ public class AuthManager implements AuthService {
 		User user = userServiceHelper.getUserByEmailOrThrow(loginDto.getEmail());
 		boolean isPasswordMatch = passwordEncoder.matches(loginDto.getPassword(), user.getPassword());
 		if (!isPasswordMatch) {
-			throw new RuntimeException("E-posta veya şifre hatalı.");
+			throw new UnauthorizedException("E-posta veya şifre hatalı.");
 		}
 
 		String token = jwtService.generateToken(user);
-		
+
 		return AuthResponseDto.builder()
 				.accessToken(token)
 				.userId(user.getId())
