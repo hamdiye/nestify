@@ -30,9 +30,9 @@ import lombok.AllArgsConstructor;
 @RequestMapping("/api/v1/houses")
 @AllArgsConstructor
 public class HouseController {
-	
+
 	private final HouseService houseService;
-	
+
 	@PostMapping
 	public GetHouseByIdResponseDto addHouse(@AuthenticationPrincipal UserPrincipal currentUser,
 			@Valid @RequestBody SaveHouseRequestDto houseDto) {
@@ -40,13 +40,14 @@ public class HouseController {
 	}
 
 	@GetMapping
-	public List<GetHouseByIdResponseDto> getHouses() {
-		return houseService.getHouses();
+	public List<GetHouseByIdResponseDto> getHouses(@AuthenticationPrincipal UserPrincipal currentUser) {
+		return houseService.getHouses(currentUser.getId());
 	}
 
 	@GetMapping("/{id}")
-	public GetHouseByIdResponseDto getHouseById(@PathVariable Long id) {
-		return houseService.getHouseById(id);
+	public GetHouseByIdResponseDto getHouseById(@PathVariable Long id,
+			@AuthenticationPrincipal UserPrincipal currentUser) {
+		return houseService.getHouseById(id, currentUser.getId());
 	}
 
 	@PutMapping("/{id}")
@@ -57,13 +58,14 @@ public class HouseController {
 	}
 
 	@DeleteMapping("/{id}")
-	public void deleteHouse(@PathVariable Long id) {
-		houseService.deleteHouse(id);
+	public void deleteHouse(@PathVariable Long id, @AuthenticationPrincipal UserPrincipal currentUser) {
+		houseService.deleteHouse(id, currentUser.getId());
 	}
 
 	@GetMapping("/{houseId}/members")
-	public List<HouseMemberResponseDto> getUsersOfHouse(@PathVariable Long houseId) {
-		return houseService.getUsersOfHouse(houseId);
+	public List<HouseMemberResponseDto> getUsersOfHouse(@PathVariable Long houseId,
+			@AuthenticationPrincipal UserPrincipal currentUser) {
+		return houseService.getUsersOfHouse(houseId, currentUser.getId());
 	}
 
 	@PostMapping("/{houseId}/members")
@@ -74,11 +76,12 @@ public class HouseController {
 	}
 
 	@PostMapping("/{houseId}/members/join")
-	public GetHouseByIdResponseDto addMemberToHouseByInviteCode(@Valid @RequestBody JoinHouseByInviteCodeRequestDto joinHouseRequestDto,
+	public GetHouseByIdResponseDto addMemberToHouseByInviteCode(
+			@Valid @RequestBody JoinHouseByInviteCodeRequestDto joinHouseRequestDto,
 			@AuthenticationPrincipal UserPrincipal currentUser) {
 		return houseService.addMemberToHouseByInviteCode(joinHouseRequestDto, currentUser.getId());
 	}
-	
+
 	@DeleteMapping("/{houseId}/members/{userId}")
 	public GetHouseByIdResponseDto removeMemberFromHouse(@PathVariable Long houseId,
 			@PathVariable Long userId,

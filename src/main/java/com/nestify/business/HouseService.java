@@ -11,14 +11,26 @@ import com.nestify.dataTransferObject.response.GetHouseByIdResponseDto;
 import com.nestify.dataTransferObject.response.HouseMemberResponseDto;
 
 public interface HouseService {
-	List<GetHouseByIdResponseDto> getHouses();
-	GetHouseByIdResponseDto getHouseById(Long id);
+	List<GetHouseByIdResponseDto> getHouses(Long actingUserId);
+
+	GetHouseByIdResponseDto getHouseById(Long id, Long actingUserId);
+
 	GetHouseByIdResponseDto addHouse(Long actingUserId, SaveHouseRequestDto houseDto);
+
 	GetHouseByIdResponseDto updateHouse(Long id, Long actingUserId, UpdateHouseRequestDto houseDto);
-	List<HouseMemberResponseDto> getUsersOfHouse(Long houseId);
-	GetHouseByIdResponseDto addMemberToHouse(Long houseId, AddUserToHouseRequestDto addUserToHouseDto, Long actingUserId);
-	GetHouseByIdResponseDto addMemberToHouseByInviteCode(JoinHouseByInviteCodeRequestDto addUserToHouseDto, Long actingUserId);
+
+	List<HouseMemberResponseDto> getUsersOfHouse(Long houseId, Long actingUserId);
+
+	GetHouseByIdResponseDto addMemberToHouse(Long houseId, AddUserToHouseRequestDto addUserToHouseDto,
+			Long actingUserId);
+
+	GetHouseByIdResponseDto addMemberToHouseByInviteCode(JoinHouseByInviteCodeRequestDto addUserToHouseDto,
+			Long actingUserId);
+
 	GetHouseByIdResponseDto removeMemberFromHouse(Long houseId, Long userId, Long actingUserId);
-	HouseMemberResponseDto changeMemberRole(Long houseId, Long userId, ChangeMemberRoleRequestDto changeMemberRoleDto, Long actingUserId);
-	void deleteHouse(Long id);
+
+	HouseMemberResponseDto changeMemberRole(Long houseId, Long userId, ChangeMemberRoleRequestDto changeMemberRoleDto,
+			Long actingUserId);
+
+	void deleteHouse(Long id, Long actingUserId);
 }
