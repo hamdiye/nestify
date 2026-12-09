@@ -125,6 +125,7 @@ jobs:
                 -e SPRING_DATASOURCE_URL="jdbc:postgresql://nestify-db:5432/nestify" \
                 -e SPRING_DATASOURCE_USERNAME="postgres" \
                 -e SPRING_DATASOURCE_PASSWORD="nestify_sifre123" \
+                -e SPRING_DATA_REDIS_HOST="nestify-redis" \
                 ${{ env.BACKEND_IMAGE }}
             fi
 
