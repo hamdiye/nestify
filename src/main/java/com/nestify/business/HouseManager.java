@@ -3,6 +3,8 @@ package com.nestify.business;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -40,6 +42,7 @@ public class HouseManager implements HouseService {
 
 	@Override
 	@Transactional
+	@CacheEvict(value = "userHouses", key = "#actingUserId")
 	public GetHouseByIdResponseDto addHouse(Long actingUserId,
 			SaveHouseRequestDto houseDto) {
 		User user = userHelper.getUserOrThrow(actingUserId);
@@ -65,6 +68,7 @@ public class HouseManager implements HouseService {
 
 	@Override
 	@Transactional(readOnly = true)
+	@Cacheable(value = "userHouses", key = "#actingUserId")
 	public List<GetHouseByIdResponseDto> getHouses(Long actingUserId) {
 		List<House> houses = houseRepository.findByMembersUserId(actingUserId);
 		return houses.stream()
@@ -81,6 +85,7 @@ public class HouseManager implements HouseService {
 
 	@Override
 	@Transactional
+	@CacheEvict(value = "userHouses", allEntries = true)
 	public GetHouseByIdResponseDto updateHouse(Long id,
 			Long actingUserId,
 			UpdateHouseRequestDto houseDto) {
@@ -97,6 +102,7 @@ public class HouseManager implements HouseService {
 
 	@Override
 	@Transactional
+	@CacheEvict(value = "userHouses", allEntries = true)
 	public void deleteHouse(Long id, Long actingUserId) {
 		House house = houseHelper.getHouseOrThrow(id);
 		HouseMember actingMember = houseHelper.getHouseMember(house, actingUserId);
@@ -119,6 +125,7 @@ public class HouseManager implements HouseService {
 
 	@Override
 	@Transactional
+	@CacheEvict(value = "userHouses", allEntries = true)
 	public GetHouseByIdResponseDto addMemberToHouse(Long houseId,
 			AddUserToHouseRequestDto addUserToHouseDto,
 			Long actingUserId) {
@@ -133,6 +140,7 @@ public class HouseManager implements HouseService {
 
 	@Override
 	@Transactional
+	@CacheEvict(value = "userHouses", key = "#actingUserId")
 	public GetHouseByIdResponseDto addMemberToHouseByInviteCode(JoinHouseByInviteCodeRequestDto joinHouseRequestDto,
 			Long actingUserId) {
 		House house = houseHelper.getHouseOrThrowByInviteCode(joinHouseRequestDto.getInviteCode());
@@ -145,6 +153,7 @@ public class HouseManager implements HouseService {
 
 	@Override
 	@Transactional
+	@CacheEvict(value = "userHouses", allEntries = true)
 	public GetHouseByIdResponseDto removeMemberFromHouse(Long houseId,
 			Long userId,
 			Long actingUserId) {
